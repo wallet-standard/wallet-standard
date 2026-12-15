@@ -92,6 +92,7 @@ export interface Wallets {
 
     /**
      * Register Wallets. This can be used to programmatically wrap non-standard wallets as Standard Wallets.
+     * Each Wallet instance is registered only once.
      *
      * Apps generally do not need to, and should not, call this.
      *
@@ -99,6 +100,7 @@ export interface Wallets {
      *
      * @return
      * `unregister` function which may be called to programmatically unregister the registered Wallets.
+     * Calling it again has no effect.
      *
      * Apps generally do not need to, and should not, call this.
      */
@@ -144,15 +146,18 @@ function register(...wallets: Wallet[]): () => void {
     // Filter out wallets that have already been registered.
     // This prevents the same wallet from being registered twice, but it also prevents wallets from being
     // unregistered by reusing a reference to the wallet to obtain the unregister function for it.
-    wallets = wallets.filter((wallet) => !registeredWalletsSet.has(wallet));
+    wallets = [...new Set(wallets)].filter((wallet) => !registeredWalletsSet.has(wallet));
     // If there are no new wallets to register, just return a no-op unregister function.
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     if (!wallets.length) return () => {};
 
     wallets.forEach((wallet) => addRegisteredWallet(wallet));
     listeners['register']?.forEach((listener) => guard(() => listener(...wallets)));
-    // Return a function that unregisters the registered wallets.
+    // Only the first call can unregister these wallets, even if they are later registered again.
+    let unregistered = false;
     return function unregister(): void {
+        if (unregistered) return;
+        unregistered = true;
         wallets.forEach((wallet) => removeRegisteredWallet(wallet));
         listeners['unregister']?.forEach((listener) => guard(() => listener(...wallets)));
     };
