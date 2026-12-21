@@ -1,11 +1,14 @@
 packages:
   - packages/*/*
 
-onlyBuiltDependencies:
-  - '@parcel/watcher'
-  - '@swc/core'
-  - bigint-buffer
-  - bufferutil
-  - lmdb
-  - msgpackr-extract
-  - utf-8-validate
+autoInstallPeers: true
+strictPeerDependencies: false
+
+allowBuilds:
+  '@parcel/watcher': true
+  '@swc/core': true
+  bigint-buffer: true
+  bufferutil: true
+  lmdb: true
+  msgpackr-extract: true
+  utf-8-validate: true
