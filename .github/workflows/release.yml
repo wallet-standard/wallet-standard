@@ -21,9 +21,9 @@ jobs:
 
       - name: Install pnpm
         id: install-pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
-            version: 10.8.1
+            version: 11.29.1
             run_install: false
 
       - name: Install Node.js
@@ -59,4 +59,4 @@ jobs:
           publish: pnpm run release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_CONFIG_PROVENANCE: true
+          PNPM_CONFIG_PROVENANCE: true
